@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Day | Life Tempo</title>
+<link rel="stylesheet" href="style.css?v=20261104">
+<style>
+  /* My Day: the "Today" task list beside the plans for one date. */
+  main.day-main { max-width: 1100px; }
+  .day-hero { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border-radius: var(--radius);
+    padding: 1rem 1.2rem; margin-bottom: 1rem; }
+  .day-hero .dh-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  .day-hero h2 { color: #fff; margin: 0; flex: 1; min-width: 12rem; font-size: 1.6rem; line-height: 1.2; }
+  .day-hero .dh-sub { opacity: 0.9; font-size: 0.95rem; margin-top: 0.15rem; }
+  .day-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+  .day-nav input[type="date"] { width: auto; max-width: none; margin: 0; padding: 0.3rem 0.5rem; }
+  .day-nav .btn { background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.5); color: #fff; padding: 0.3rem 0.7rem; }
+  .day-nav .btn:hover { background: rgba(255, 255, 255, 0.3); }
+  .day-summary { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+  .day-summary span { background: rgba(255, 255, 255, 0.18); border-radius: 999px; padding: 0.15rem 0.75rem; font-size: 0.9rem; }
+
+  .day-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+  @media (max-width: 760px) { .day-grid { grid-template-columns: 1fr; } }
+  .day-grid .card { margin-bottom: 0; }
+  .day-grid h3 { margin: 0 0 0.6rem; display: flex; align-items: baseline; gap: 0.5rem; }
+  .day-grid h3 .count { color: var(--muted); font-size: 0.85rem; font-weight: normal; }
+  .day-grid h3 a { margin-left: auto; font-size: 0.85rem; font-weight: normal; color: var(--primary-dark); }
+
+  /* Schedule */
+  .ev { display: flex; gap: 0.75rem; padding: 0.55rem 0 0.55rem 0.6rem; border-bottom: 1px solid var(--border); }
+  .ev:last-child { border-bottom: none; }
+  .ev .ev-time { flex: 0 0 5.2rem; font-weight: 700; color: var(--primary-dark); font-size: 0.92rem; line-height: 1.3; }
+  .ev .ev-time .end { display: block; font-weight: normal; color: var(--muted); font-size: 0.82rem; }
+  .ev .ev-body { flex: 1; min-width: 0; }
+  .ev .ev-title { font-weight: 600; overflow-wrap: anywhere; }
+  .ev .ev-meta { color: var(--muted); font-size: 0.85rem; }
+  .ev .ev-notes { font-size: 0.85rem; white-space: pre-wrap; opacity: 0.85; }
+  .ev.past { opacity: 0.55; }
+  .ev.next { background: var(--tint); border-radius: 6px; }
+  .ev .now-tag { background: var(--amber); color: #fff; border-radius: 999px; font-size: 0.72rem; padding: 0.05rem 0.5rem; margin-left: 0.3rem; vertical-align: middle; }
+
+  /* To do */
+  .td-bar { height: 0.5rem; background: var(--tint); border-radius: 999px; overflow: hidden; margin: -0.2rem 0 0.6rem; }
+  .td-bar > div { height: 100%; background: var(--green); transition: width 0.3s; }
+  .td { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.45rem 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  .td:last-child { border-bottom: none; }
+  .td input[type="checkbox"] { width: 1.3rem; height: 1.3rem; margin-top: 0.15rem; flex-shrink: 0; accent-color: var(--primary); cursor: pointer; }
+  .td .td-body { flex: 1; min-width: 0; }
+  .td .td-what { overflow-wrap: anywhere; }
+  .td.done .td-what { text-decoration: line-through; color: var(--muted); }
+  .td .td-meta { color: var(--muted); font-size: 0.82rem; }
+  .td.depth-1 { padding-left: 1.6rem; }
+  .td.depth-2 { padding-left: 3.2rem; }
+  .due-over { color: #a3302a; font-weight: 700; }
+  .empty { color: var(--muted); font-style: italic; margin: 0.3rem 0; }
+  .all-done { color: var(--green); font-weight: 700; margin: 0.5rem 0 0; }
+
+  @media print {
+    .site-header, .site-footer, .day-nav, .no-print { display: none !important; }
+    .day-hero { background: none; color: var(--text); padding: 0; }
+    .day-hero h2 { color: var(--text); }
+    .day-summary span { background: none; border: 1px solid var(--border); }
+    .day-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="bar">
+    <h1>🧭 Life Tempo</h1>
+    <nav>
+      <a href="index.html">Today</a>
+      <a href="day.html" aria-current="page">My Day</a>
+      <a href="plan.html">Plan</a>
+      <a href="tasks.html">Tasks</a>
+      <a href="history.html">History</a>
+      <a href="trips.html">Trips</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="engagement.html">Engagement</a>
+      <a href="reports.html">Reports</a>
+      <a href="manage.html">Manage</a>
+    </nav>
+  </div>
+</header>
+
+<main class="day-main">
+  <div id="status" role="status"></div>
+  <div id="content"><p class="note">Loading…</p></div>
+</main>
+
+<footer class="site-footer">Life Tempo — My Day</footer>
+
+<script src="js/api.js?v=20261104"></script>
+<script>
+// My Day: the tasks on the list named "Today" (your own first, otherwise one
+// shared with you) next to the plans for the chosen date (yours and any
+// shared with you). The date defaults to today and rides in ?date= so a day
+// can be bookmarked. Ticking a task saves it straight to the list, exactly as
+// on the Tasks page.
+
+const TODAY_LIST_NAME = 'today';
+const contentEl = document.getElementById('content');
+const statusEl = document.getElementById('status');
+let DAY = initialDay();
+let LIST = null;      // the "Today" list, or null if there isn't one
+let TASKS = [];
+let EVENTS = [];
+let COLORS = {};
+
+function initialDay() {
+  const d = new URLSearchParams(window.location.search).get('date');
+  return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : todayStr();
+}
+
+function shiftDay(dateStr, days) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d + days);
+  const pad = n => String(n).padStart(2, '0');
+  return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+}
+
+function showStatus(msg) {
+  if (!msg) { statusEl.style.display = 'none'; return; }
+  statusEl.textContent = msg;
+  statusEl.style.display = 'block';
+  clearTimeout(showStatus.t);
+  showStatus.t = setTimeout(() => showStatus(''), 4000);
+}
+
+const attr = s => escapeHtml(s).replace(/"/g, '&quot;');
+
+// ---- Tasks ----
+
+// Cleared tasks (and anything under them) are hidden, like on the Tasks page;
+// the rest come back in list order with sub-tasks under their parent.
+function visibleTasks() {
+  const kids = new Map();
+  for (const t of TASKS) {
+    const k = t.ParentId || 0;
+    if (!kids.has(k)) { kids.set(k, []); }
+    kids.get(k).push(t);
+  }
+  for (const arr of kids.values()) { arr.sort((a, b) => a.SortOrder - b.SortOrder || a.Id - b.Id); }
+  const out = [];
+  const walk = t => { out.push(t); (kids.get(t.Id) || []).filter(c => !c.Cleared).forEach(walk); };
+  (kids.get(0) || []).filter(t => !t.Cleared).forEach(walk);
+  return out;
+}
+
+function taskWhenHtml(t) {
+  if (!t.WhenDate && !t.WhenTime) { return ''; }
+  let s = '';
+  if (t.WhenDate && t.WhenDate !== DAY) {
+    s = new Date(`${t.WhenDate}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+  if (t.WhenTime) { s += `${s ? ' ' : ''}${formatTime12h(t.WhenTime)}`; }
+  if (!s) { return ''; }
+  const over = !t.Complete && t.WhenDate && t.WhenDate < todayStr();
+  return `<span class="${over ? 'due-over' : ''}">${over ? 'Overdue · ' : ''}🕑 ${escapeHtml(s)}</span>`;
+}
+
+function taskMetaHtml(t) {
+  const bits = [];
+  const w = taskWhenHtml(t);
+  if (w) { bits.push(w); }
+  if (t.Who) { bits.push(`👤 ${escapeHtml(t.Who)}`); }
+  if (t.Where) { bits.push(`📍 ${escapeHtml(t.Where)}`); }
+  if (t.ContactName || t.ContactPhone) { bits.push(`☎ ${escapeHtml([t.ContactName, t.ContactPhone].filter(Boolean).join(' '))}`); }
+  return bits.join(' · ');
+}
+
+function tasksCardHtml() {
+  if (!LIST) {
+    return `<div class="card" id="todo-card">
+      <h3>✅ To Do</h3>
+      <p class="empty">There's no task list called “Today” yet.</p>
+      <p class="no-print"><button type="button" class="btn" id="make-today-list">Make a “Today” list</button></p>
+      <p class="note" style="display:block">Tasks you add to it on the Tasks page show up here, ready to check off.</p>
+    </div>`;
+  }
+  const shown = visibleTasks();
+  const done = shown.filter(t => t.Complete).length;
+  const pct = shown.length ? Math.round(done / shown.length * 100) : 0;
+  return `<div class="card" id="todo-card">
+    <h3>✅ To Do <span class="count">${shown.length ? `${done} of ${shown.length} done` : ''}</span>
+      <a class="no-print" href="tasks.html?list=${LIST.Id}">Open list →</a></h3>
+    ${shown.length ? `<div class="td-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${shown.length}" aria-valuenow="${done}" aria-label="Tasks done"><div style="width:${pct}%"></div></div>` : ''}
+    ${shown.length ? shown.map(t => `
+      <label class="td depth-${t.Depth}${t.Complete ? ' done' : ''}" style="margin:0;font-weight:normal;font-size:1rem">
+        <input type="checkbox" data-task="${t.Id}"${t.Complete ? ' checked' : ''}>
+        <span class="td-body">
+          <span class="td-what">${escapeHtml(t.What)}</span>
+          ${taskMetaHtml(t) ? `<span class="td-meta" style="display:block">${taskMetaHtml(t)}</span>` : ''}
+        </span>
+      </label>`).join('')
+    : '<p class="empty">Nothing on the Today list.</p>'}
+    ${shown.length && done === shown.length ? '<p class="all-done">🎉 All done!</p>' : ''}
+  </div>`;
+}
+
+// ---- Schedule ----
+
+function eventsCardHtml() {
+  const isToday = DAY === todayStr();
+  const now = nowDateTimeStr();
+  // The first plan that hasn't ended yet is "next" (or "now" if it's started).
+  const nextEv = isToday ? EVENTS.find(e => (e.EndDateTime || e.StartDateTime) >= now && e.Status === 'Planned') : null;
+  return `<div class="card" id="schedule-card">
+    <h3>📅 Schedule <span class="count">${EVENTS.length ? `${EVENTS.length} planned` : ''}</span>
+      <a class="no-print" href="plan.html">Plan →</a></h3>
+    ${EVENTS.length ? EVENTS.map(e => {
+      const ended = isToday && (e.EndDateTime || e.StartDateTime) < now;
+      const started = e.StartDateTime <= now;
+      const cls = [ended || e.Status === 'Completed' ? 'past' : '', nextEv && nextEv.Id === e.Id ? 'next' : ''].filter(Boolean).join(' ');
+      const meta = [];
+      if (e.ActivityName && e.ActivityName !== e.Title) { meta.push(escapeHtml(e.ActivityName)); }
+      if (e.LocationName) { meta.push(locationLinkHtml(e.LocationName, e.LocationAddress)); }
+      if (e.Status === 'Completed') { meta.push('✓ Done'); }
+      return `<div class="ev ${cls}" style="${planRowStyle(e, COLORS)}">
+        <div class="ev-time">${escapeHtml(formatTime12h(e.StartDateTime))}
+          ${e.EndDateTime ? `<span class="end">to ${escapeHtml(formatTime12h(e.EndDateTime))}</span>` : ''}</div>
+        <div class="ev-body">
+          <div class="ev-title">${planOwnerTagHtml(e, COLORS)}${escapeHtml(e.Title)}${nextEv && nextEv.Id === e.Id ? `<span class="now-tag">${started ? 'Now' : 'Next'}</span>` : ''}</div>
+          ${meta.length ? `<div class="ev-meta">${meta.join(' · ')}</div>` : ''}
+          ${e.Notes ? `<div class="ev-notes">${escapeHtml(e.Notes)}</div>` : ''}
+        </div>
+      </div>`;
+    }).join('') : '<p class="empty">Nothing planned for this day.</p>'}
+  </div>`;
+}
+
+// ---- Page ----
+
+function render() {
+  const isToday = DAY === todayStr();
+  const [y, m, d] = DAY.split('-').map(Number);
+  const longDate = new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const shown = LIST ? visibleTasks() : [];
+  const open = shown.filter(t => !t.Complete).length;
+  contentEl.innerHTML = `
+    <div class="day-hero">
+      <div class="dh-top">
+        <div style="flex:1;min-width:12rem">
+          <h2>${isToday ? 'Today' : escapeHtml(formatDateHeading(DAY))}</h2>
+          <div class="dh-sub">${escapeHtml(longDate)}</div>
+        </div>
+        <div class="day-nav">
+          <button type="button" class="btn" id="day-prev" aria-label="Previous day">◀</button>
+          <input type="date" id="day-date" value="${DAY}" aria-label="Date">
+          <button type="button" class="btn" id="day-next" aria-label="Next day">▶</button>
+          ${isToday ? '' : '<button type="button" class="btn" id="day-today">Today</button>'}
+          <button type="button" class="btn" id="day-print" aria-label="Print">🖨</button>
+        </div>
+      </div>
+      <div class="day-summary">
+        <span>📅 ${EVENTS.length} ${EVENTS.length === 1 ? 'plan' : 'plans'}</span>
+        ${LIST ? `<span>✅ ${open} to do</span>` : ''}
+      </div>
+    </div>
+    <div class="day-grid">
+      ${eventsCardHtml()}
+      ${tasksCardHtml()}
+    </div>`;
+  wire();
+}
+
+function goTo(day) {
+  if (!day || day === DAY) { return; }
+  DAY = day;
+  const url = day === todayStr() ? window.location.pathname : `${window.location.pathname}?date=${day}`;
+  window.history.replaceState({}, document.title, url);
+  loadEvents().then(render).catch(e => handleError(contentEl, e));
+}
+
+function wire() {
+  document.getElementById('day-prev').addEventListener('click', () => goTo(shiftDay(DAY, -1)));
+  document.getElementById('day-next').addEventListener('click', () => goTo(shiftDay(DAY, 1)));
+  document.getElementById('day-date').addEventListener('change', ev => goTo(ev.target.value));
+  const todayBtn = document.getElementById('day-today');
+  if (todayBtn) { todayBtn.addEventListener('click', () => goTo(todayStr())); }
+  document.getElementById('day-print').addEventListener('click', () => window.print());
+
+  const makeBtn = document.getElementById('make-today-list');
+  if (makeBtn) {
+    makeBtn.addEventListener('click', async () => {
+      makeBtn.disabled = true;
+      try {
+        await postAction('addTaskList', { name: 'Today' });
+        await loadTasks();
+        render();
+      } catch (e) {
+        makeBtn.disabled = false;
+        showStatus("Couldn't make the list. Please try again.");
+      }
+    });
+  }
+
+  document.querySelectorAll('[data-task]').forEach(box => box.addEventListener('change', async () => {
+    const t = TASKS.find(x => x.Id === Number(box.dataset.task));
+    if (!t) { return; }
+    t.Complete = box.checked;
+    render();   // right away; the server catches up
+    try {
+      const r = await postAction('setTaskComplete', { id: t.Id, complete: t.Complete });
+      if (r && r.ok === false) { throw new Error(r.error || 'failed'); }
+      LIST.Version += 1;
+    } catch (e) {
+      t.Complete = !t.Complete;
+      render();
+      showStatus("Couldn't save that check. Please try again.");
+    }
+  }));
+}
+
+// ---- Loading ----
+
+async function loadTasks() {
+  const { lists } = await fetchData('taskLists');
+  const named = (lists || []).filter(l => String(l.Name).trim().toLowerCase() === TODAY_LIST_NAME);
+  const pick = named.find(l => l.Mine) || named[0] || null;
+  if (!pick) { LIST = null; TASKS = []; return; }
+  const data = await fetchData('taskList', { id: pick.Id });
+  LIST = data.list;
+  TASKS = data.tasks || [];
+}
+
+async function loadEvents() {
+  const res = await fetchData('plannedEvents', { from: DAY, to: DAY, shared: 1 });
+  EVENTS = ((res && res.events) || []).filter(e => e.Status !== 'Cancelled');
+  COLORS = planColorMap(EVENTS);
+}
+
+// Pick up checks made elsewhere (the Tasks page, someone sharing the list)
+// when coming back to this tab, and every 30 seconds while it's open.
+async function refreshIfChanged() {
+  if (document.hidden || !LIST) { return; }
+  try {
+    const v = await fetchData('taskListVersion', { id: LIST.Id });
+    if (v && v.version !== LIST.Version) {
+      await loadTasks();
+      render();
+    }
+  } catch (e) { /* try again next time */ }
+}
+
+async function load() {
+  try {
+    const [prefs] = await Promise.all([loadPreferences(), loadTasks(), loadEvents()]);
+    applyNavVisibility(prefs);
+    render();
+    setInterval(refreshIfChanged, 30000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { return; }
+      refreshIfChanged();
+      loadEvents().then(render).catch(() => {});
+    });
+  } catch (e) {
+    handleError(contentEl, e);
+  }
+}
+
+(async () => {
+  await captureSso();
+  await load();
+})();
+</script>
+
+</body>
+</html>
